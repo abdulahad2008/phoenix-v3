@@ -1,0 +1,97 @@
+# Phoenix V3 — Dokploy Deployment Configuration
+# This file documents the deployment topology for the Phoenix V3 platform.
+# Used by: scripts/deploy.sh, infra/docker/docker-compose.production.yml
+
+project:
+  name: phoenix-v3
+  compose_id: compose-quantify-haptic-pixel-olisy3
+
+server:
+  host: 49.13.118.46
+  user: root
+  compose_dir: /etc/dokploy/compose/compose-quantify-haptic-pixel-olisy3/code
+  mc_build_dir: /tmp/mc-phoenix-build
+
+domains:
+  dashboard: app.elton.uz
+  api: api.elton.uz
+
+services:
+  # Core services — always deployed
+  core:
+    - phoenix-api
+    - phoenix-pipeline
+    - amt-comms
+
+  # All services — deployed with 'all' flag
+  all:
+    - phoenix-api
+    - phoenix-pipeline
+    - amt-comms
+    - amt-intel
+    - amt-guard
+    - amt-eval
+    - amt-trust
+    - amt-rag
+    - amt-conversations
+
+  # Mission Control — separate build + deploy
+  mission_control:
+    build_context: apps/dashboard
+    image: mission-control-phoenix:latest
+    compose_file: infra/docker/docker-compose.production.yml
+
+infrastructure:
+  postgresql:
+    port: 5432
+    database: phoenix
+    user: phoenix
+    max_connections: 100
+    memory_limit: 1GB
+
+  redis:
+    port: 6379
+    memory_limit: 512MB
+
+migrations:
+  directory: infra/sql/migrations
+  # Migrations are applied sequentially (001-011)
+  # New migrations should follow the naming convention: NNN_description.sql
+
+health_checks:
+  # Services expose /health endpoint
+  endpoints:
+    - http://phoenix-api:8080/health
+    - http://amt-intel:8082/health
+    - http://amt-guard:8083/health
+    - http://amt-eval:8084/health
+    - http://amt-trust:8085/health
+    - http://amt-conversations:8086/health
+    - http://amt-rag:8087/health
+    - http://amt-comms:8088/health
+
+rsync:
+  exclude:
+    - node_modules
+    - .next
+    - .data
+    - .env
+    - .git
+
+secrets:
+  # Secrets are loaded from scripts/.env.production (gitignored)
+  # See scripts/.env.production.example for template
+  required:
+    - POSTGRES_PASSWORD
+    - SESSION_SECRET
+    - JWT_SECRET
+    - GATEWAY_TOKEN
+    - MC_API_KEY
+  runtime:
+    # These are extracted from running containers during deploy
+    - OPENROUTER_API_KEY
+    - META_VERIFY_TOKEN
+    - META_APP_SECRET
+    - META_ACCESS_TOKEN
+    - INSTAGRAM_BUSINESS_ACCOUNT_ID
+    - GOOGLE_SHEETS_SERVICE_ACCOUNT

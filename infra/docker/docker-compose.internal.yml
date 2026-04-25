@@ -1,0 +1,87 @@
+services:
+  amt-intel:
+    build:
+      context: ../../
+      dockerfile: services/amt-intel/Dockerfile
+    environment:
+      PORT: 8082
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:8082/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+
+  amt-guard:
+    build:
+      context: ../../
+      dockerfile: services/amt-guard/Dockerfile
+    environment:
+      PORT: 8083
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:8083/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+
+  amt-eval:
+    build:
+      context: ../../
+      dockerfile: services/amt-eval/Dockerfile
+    environment:
+      PORT: 8084
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:8084/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+
+  amt-trust:
+    build:
+      context: ../../
+      dockerfile: services/amt-trust/Dockerfile
+    environment:
+      PORT: 8085
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:8085/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+
+  amt-comms:
+    build:
+      context: ../../
+      dockerfile: services/amt-comms/Dockerfile
+    environment:
+      PORT: 8088
+      META_VERIFY_TOKEN: ${META_VERIFY_TOKEN:-phoenix-v2-verify}
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:8088/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+
+  amt-rag:
+    build:
+      context: ../../
+      dockerfile: services/amt-rag/Dockerfile
+    environment:
+      PORT: 8087
+      API_URL: http://phoenix-api:8080
+      SESSION_SECRET: ${SESSION_SECRET}
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:8087/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+
+  amt-conversations:
+    build:
+      context: ../../
+      dockerfile: services/amt-conversations/Dockerfile
+    environment:
+      PORT: 8086
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:8086/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 3

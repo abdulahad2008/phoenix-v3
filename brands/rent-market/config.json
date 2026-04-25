@@ -1,0 +1,46 @@
+{
+  "brand_id": "rent-market",
+  "brand_name": "Rent Market",
+  "openclaw_port": 9002,
+  "channels": {
+    "instagram_comments": {
+      "enabled": true
+    },
+    "instagram_dm": {
+      "enabled": true
+    },
+    "telegram": {
+      "enabled": false
+    }
+  },
+  "llm": {
+    "max_cost_per_response": 0.03,
+    "daily_budget": 5
+  },
+  "trust": {
+    "current_level": 1,
+    "approved_count": 0,
+    "auto_publish_min_quality": 70
+  },
+  "disclosure": {
+    "ai_disclosure_enabled": true,
+    "dm_first_message": "Salom! Men Rent Market AI yordamchisiman. Sizga qanday yordam beray?",
+    "opt_out_keyword": "STOP"
+  },
+  "sales": {
+    "max_dm_messages": 15,
+    "escalation_triggers": [
+      "STOP",
+      "operator",
+      "menejer"
+    ],
+    "buyer_types": [
+      "price_sensitive",
+      "quality_focused",
+      "urgent",
+      "browser",
+      "returning",
+      "wholesale"
+    ]
+  }
+}

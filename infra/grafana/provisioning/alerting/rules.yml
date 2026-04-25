@@ -1,0 +1,249 @@
+apiVersion: 1
+
+groups:
+  - orgId: 1
+    name: phoenix-critical
+    folder: Phoenix
+    interval: 1m
+    rules:
+      - uid: high-cost
+        title: HighCostPerResponse
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange: { from: 900, to: 0 }
+            datasourceUid: prometheus
+            model:
+              expr: avg_over_time(phoenix_cost_per_response[15m])
+              refId: A
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator: { type: gt, params: [0.05] }
+        for: 15m
+        labels: { severity: critical }
+        annotations:
+          summary: "Cost per response > $0.05 for 15min"
+
+      - uid: guard-block-rate
+        title: GuardBlockRateHigh
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange: { from: 3600, to: 0 }
+            datasourceUid: prometheus
+            model:
+              expr: "rate(phoenix_guard_blocks_total[1h]) / rate(phoenix_guard_checks_total[1h])"
+              refId: A
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator: { type: gt, params: [0.15] }
+        for: 10m
+        labels: { severity: critical }
+        annotations:
+          summary: "Guard block rate > 15%"
+
+      - uid: p95-latency
+        title: P95LatencyHigh
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange: { from: 300, to: 0 }
+            datasourceUid: prometheus
+            model:
+              expr: "histogram_quantile(0.95, rate(phoenix_request_duration_seconds_bucket[5m]))"
+              refId: A
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator: { type: gt, params: [10] }
+        for: 5m
+        labels: { severity: warning }
+        annotations:
+          summary: "p95 latency > 10s"
+
+      - uid: quality-drop
+        title: QualityScoreDrop
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange: { from: 3600, to: 0 }
+            datasourceUid: prometheus
+            model:
+              expr: "avg_over_time(phoenix_quality_score[1h])"
+              refId: A
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator: { type: lt, params: [65] }
+        for: 30m
+        labels: { severity: warning }
+        annotations:
+          summary: "Quality score < 65"
+
+      - uid: agent-down
+        title: AgentDown
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange: { from: 120, to: 0 }
+            datasourceUid: prometheus
+            model:
+              expr: "phoenix_agent_up"
+              refId: A
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator: { type: lt, params: [1] }
+        for: 2m
+        labels: { severity: critical }
+        annotations:
+          summary: "Agent is down"
+
+      - uid: dlq-backlog
+        title: DLQBacklog
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange: { from: 900, to: 0 }
+            datasourceUid: prometheus
+            model:
+              expr: "phoenix_dlq_pending"
+              refId: A
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator: { type: gt, params: [10] }
+        for: 15m
+        labels: { severity: warning }
+        annotations:
+          summary: "DLQ backlog > 10 messages"
+
+      - uid: budget-alert
+        title: BudgetAlert
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange: { from: 86400, to: 0 }
+            datasourceUid: prometheus
+            model:
+              expr: "phoenix_brand_daily_cost / phoenix_brand_daily_budget"
+              refId: A
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator: { type: gt, params: [0.8] }
+        for: 0s
+        labels: { severity: warning }
+        annotations:
+          summary: "Brand daily cost > 80% of budget"
+
+      - uid: pipeline-persistence-error
+        title: PipelinePersistenceError
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange: { from: 300, to: 0 }
+            datasourceUid: prometheus
+            model:
+              expr: "increase(phoenix_pipeline_persistence_errors_total[5m])"
+              refId: A
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator: { type: gt, params: [0] }
+        for: 0s
+        labels: { severity: critical }
+        annotations:
+          summary: "Pipeline failed to persist conversation to DB — data loss risk"
+
+      - uid: pipeline-job-failure-rate
+        title: PipelineJobFailureRate
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange: { from: 900, to: 0 }
+            datasourceUid: prometheus
+            model:
+              expr: "rate(phoenix_pipeline_jobs_failed_total[15m]) / (rate(phoenix_pipeline_jobs_completed_total[15m]) + rate(phoenix_pipeline_jobs_failed_total[15m]))"
+              refId: A
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator: { type: gt, params: [0.1] }
+        for: 5m
+        labels: { severity: critical }
+        annotations:
+          summary: "Pipeline job failure rate > 10% for 5min"
+
+      - uid: pipeline-error-logs
+        title: PipelineErrorLogs
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange: { from: 300, to: 0 }
+            datasourceUid: loki
+            model:
+              expr: 'count_over_time({service="phoenix-pipeline"} |= "error" [5m])'
+              refId: A
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator: { type: gt, params: [5] }
+        for: 0s
+        labels: { severity: warning }
+        annotations:
+          summary: "phoenix-pipeline emitted >5 error logs in 5min"
+
+      - uid: churn-warning
+        title: ChurnEarlyWarning
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange: { from: 604800, to: 0 }
+            datasourceUid: prometheus
+            model:
+              expr: "rate(phoenix_brand_daily_responses[3d]) / rate(phoenix_brand_daily_responses[7d] offset 7d)"
+              refId: A
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator: { type: lt, params: [0.6] }
+        for: 0s
+        labels: { severity: warning }
+        annotations:
+          summary: "Brand usage dropped >40% vs last week"

@@ -1,0 +1,28 @@
+{
+  "name": "@phoenix/comms",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsx watch src/index.ts",
+    "start": "node dist/index.js",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@hono/node-server": "^1.19.13",
+    "@phoenix/contracts": "workspace:*",
+    "@phoenix/observability": "workspace:*",
+    "bullmq": "^5.73.0",
+    "googleapis": "^171.4.0",
+    "hono": "^4.12.12",
+    "ioredis": "^5.10.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.7.0",
+    "vitest": "^3.0.0"
+  }
+}

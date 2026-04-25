@@ -1,0 +1,56 @@
+services:
+  phoenix-api:
+    build:
+      context: ../../
+      dockerfile: apps/phoenix-api/Dockerfile
+    ports:
+      - 8080
+    environment:
+      PORT: 8080
+      POSTGRES_URL: ${POSTGRES_URL}
+      REDIS_URL: ${REDIS_URL}
+      JWT_SECRET: ${JWT_SECRET}
+      SESSION_SECRET: ${SESSION_SECRET}
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:8080/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+
+  phoenix-pipeline:
+    build:
+      context: ../../
+      dockerfile: apps/phoenix-pipeline/Dockerfile
+    environment:
+      PORT: 8081
+      REDIS_URL: ${REDIS_URL}
+      INTEL_URL: http://internal-services-amt-intel-1:8082
+      GUARD_URL: http://internal-services-amt-guard-1:8083
+      EVAL_URL: http://internal-services-amt-eval-1:8084
+      TRUST_URL: http://internal-services-amt-trust-1:8085
+      COMMS_URL: http://internal-services-amt-comms-1:8088
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:8081/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+
+  phoenix-ui:
+    build:
+      context: ../../
+      dockerfile: apps/phoenix-ui/Dockerfile
+    ports:
+      - 3000
+    environment:
+      NEXT_PUBLIC_API_URL: https://api.elton.uz
+      HOSTNAME: "0.0.0.0"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:3000/"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+
+networks:
+  default:
+    name: dokploy-network
+    external: true

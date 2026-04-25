@@ -1,0 +1,287 @@
+{
+  "dashboard": {
+    "title": "Phoenix Alerts",
+    "uid": "phoenix-alerts",
+    "tags": ["phoenix", "alerts", "monitoring"],
+    "timezone": "utc",
+    "schemaVersion": 39,
+    "version": 1,
+    "refresh": "30s",
+    "panels": [
+      {
+        "id": 1,
+        "title": "Active Alerts",
+        "type": "alertlist",
+        "gridPos": {
+          "h": 10,
+          "w": 24,
+          "x": 0,
+          "y": 0
+        },
+        "targets": [],
+        "options": {
+          "alertName": "",
+          "dashboardAlerts": false,
+          "dashboardTitle": "",
+          "folderId": null,
+          "maxItems": 10,
+          "options": {
+            "alertName": "",
+            "dashboardAlerts": false,
+            "dashboardTitle": "",
+            "folderId": null,
+            "maxItems": 10,
+            "sortOrder": 3,
+            "stateFilter": {
+              "firing": true,
+              "noData": false,
+              "normal": false,
+              "pending": true
+            }
+          },
+          "sortOrder": 3,
+          "stateFilter": {
+            "firing": true,
+            "noData": false,
+            "normal": false,
+            "pending": true
+          }
+        },
+        "fieldConfig": {
+          "defaults": {
+            "custom": {
+              "hideFrom": {
+                "tooltip": false,
+                "viz": false,
+                "legend": false
+              }
+            }
+          }
+        }
+      },
+      {
+        "id": 2,
+        "title": "Alert History",
+        "type": "table",
+        "gridPos": {
+          "h": 10,
+          "w": 24,
+          "x": 0,
+          "y": 10
+        },
+        "targets": [
+          {
+            "refId": "A",
+            "format": "table",
+            "instant": false,
+            "expr": "ALERTS",
+            "intervalFactor": 1
+          }
+        ],
+        "options": {
+          "showHeader": true,
+          "sortBy": []
+        },
+        "fieldConfig": {
+          "defaults": {
+            "custom": {
+              "hideFrom": {
+                "tooltip": false,
+                "viz": false,
+                "legend": false
+              }
+            }
+          }
+        }
+      },
+      {
+        "id": 3,
+        "title": "Service Health",
+        "type": "stat",
+        "gridPos": {
+          "h": 8,
+          "w": 24,
+          "x": 0,
+          "y": 20
+        },
+        "targets": [
+          {
+            "refId": "A",
+            "expr": "up{job=~\"phoenix-.*\"}",
+            "legendFormat": "{{job}}",
+            "intervalFactor": 1
+          }
+        ],
+        "options": {
+          "colorMode": "background",
+          "graphMode": "none",
+          "justifyMode": "auto",
+          "orientation": "auto",
+          "reduceOptions": {
+            "calcs": [
+              "lastNotNull"
+            ],
+            "fields": "",
+            "values": false
+          },
+          "text": {},
+          "textMode": "auto"
+        },
+        "fieldConfig": {
+          "defaults": {
+            "mappings": [
+              {
+                "options": {
+                  "0": {
+                    "color": "red",
+                    "index": 1,
+                    "text": "DOWN"
+                  },
+                  "1": {
+                    "color": "green",
+                    "index": 0,
+                    "text": "UP"
+                  }
+                },
+                "type": "value"
+              }
+            ],
+            "unit": "short",
+            "custom": {
+              "hideFrom": {
+                "tooltip": false,
+                "viz": false,
+                "legend": false
+              }
+            }
+          }
+        }
+      }
+      ,
+      {
+        "id": 4,
+        "title": "Pipeline Job Success vs Failure",
+        "type": "timeseries",
+        "gridPos": {
+          "h": 8,
+          "w": 12,
+          "x": 0,
+          "y": 28
+        },
+        "targets": [
+          {
+            "refId": "A",
+            "expr": "rate(phoenix_pipeline_jobs_completed_total[5m])",
+            "legendFormat": "Completed",
+            "intervalFactor": 1
+          },
+          {
+            "refId": "B",
+            "expr": "rate(phoenix_pipeline_jobs_failed_total[5m])",
+            "legendFormat": "Failed",
+            "intervalFactor": 1
+          }
+        ],
+        "options": {
+          "legend": { "displayMode": "list", "placement": "bottom" },
+          "tooltip": { "mode": "multi" }
+        },
+        "fieldConfig": {
+          "defaults": {
+            "unit": "ops",
+            "custom": {
+              "drawStyle": "line",
+              "lineWidth": 2,
+              "fillOpacity": 10,
+              "showPoints": "never"
+            }
+          },
+          "overrides": [
+            {
+              "matcher": { "id": "byName", "options": "Failed" },
+              "properties": [
+                { "id": "color", "value": { "fixedColor": "red", "mode": "fixed" } }
+              ]
+            },
+            {
+              "matcher": { "id": "byName", "options": "Completed" },
+              "properties": [
+                { "id": "color", "value": { "fixedColor": "green", "mode": "fixed" } }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "id": 5,
+        "title": "Pipeline Persistence Errors",
+        "type": "timeseries",
+        "gridPos": {
+          "h": 8,
+          "w": 12,
+          "x": 12,
+          "y": 28
+        },
+        "targets": [
+          {
+            "refId": "A",
+            "expr": "increase(phoenix_pipeline_persistence_errors_total[5m])",
+            "legendFormat": "{{brandId}} — {{step}}",
+            "intervalFactor": 1
+          }
+        ],
+        "options": {
+          "legend": { "displayMode": "list", "placement": "bottom" },
+          "tooltip": { "mode": "multi" }
+        },
+        "fieldConfig": {
+          "defaults": {
+            "unit": "short",
+            "custom": {
+              "drawStyle": "bars",
+              "lineWidth": 1,
+              "fillOpacity": 80,
+              "showPoints": "never"
+            },
+            "color": { "fixedColor": "red", "mode": "fixed" },
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                { "value": null, "color": "green" },
+                { "value": 1, "color": "red" }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": 6,
+        "title": "Pipeline Error Logs (Loki)",
+        "type": "logs",
+        "gridPos": {
+          "h": 10,
+          "w": 24,
+          "x": 0,
+          "y": 36
+        },
+        "targets": [
+          {
+            "refId": "A",
+            "datasource": { "type": "loki", "uid": "loki" },
+            "expr": "{service=\"phoenix-pipeline\"} |= \"error\"",
+            "maxLines": 50
+          }
+        ],
+        "options": {
+          "showTime": true,
+          "sortOrder": "Descending",
+          "wrapLogMessage": true,
+          "enableLogDetails": true
+        }
+      }
+    ],
+    "templating": {
+      "list": []
+    }
+  }
+}

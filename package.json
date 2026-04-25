@@ -1,0 +1,31 @@
+{
+  "name": "phoenix-v3",
+  "version": "3.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "pnpm -r build",
+    "test": "pnpm -r test",
+    "typecheck": "pnpm -r typecheck",
+    "lint": "pnpm -r lint",
+    "dev": "docker compose -f infra/docker/docker-compose.yml up -d && pnpm -r --parallel dev",
+    "dev:dashboard": "pnpm -F dashboard dev",
+    "dev:api": "pnpm -F @phoenix/api dev",
+    "dev:pipeline": "pnpm -F @phoenix/pipeline dev"
+  },
+  "engines": {
+    "node": ">=22.0.0",
+    "pnpm": ">=9.0.0"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "better-sqlite3",
+      "esbuild",
+      "@swc/core",
+      "sharp",
+      "@parcel/watcher",
+      "protobufjs",
+      "unrs-resolver"
+    ]
+  }
+}

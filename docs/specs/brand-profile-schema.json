@@ -1,0 +1,436 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "BrandProfile",
+  "version": "1.0.0",
+  "type": "object",
+  "required": ["meta", "identity", "voice", "products", "payment", "delivery"],
+  "properties": {
+
+    "meta": {
+      "type": "object",
+      "required": ["brand_id", "version", "publish_status"],
+      "properties": {
+        "brand_id":            { "type": "string", "format": "uuid" },
+        "schema_version":      { "type": "string", "default": "1.0.0" },
+        "version":             { "type": "integer", "minimum": 1 },
+        "created_at":          { "type": "string", "format": "date-time" },
+        "updated_at":          { "type": "string", "format": "date-time" },
+        "updated_by":          { "type": "string" },
+        "publish_status":      { "enum": ["draft", "published", "archived"] },
+        "published_at":        { "type": "string", "format": "date-time" },
+        "completeness_score":  { "type": "integer", "minimum": 0, "maximum": 100 },
+        "onboarding": {
+          "type": "object",
+          "properties": {
+            "completed":       { "type": "boolean" },
+            "current_step":    { "type": "integer" },
+            "completed_steps": { "type": "array", "items": { "type": "string" } },
+            "preset_used":     { "enum": ["food", "fashion", "beauty", "electronics", "service", "custom"] }
+          }
+        }
+      }
+    },
+
+    "identity": {
+      "type": "object",
+      "required": ["name", "category", "one_liner", "primary_language"],
+      "properties": {
+        "name":              { "type": "string", "minLength": 2, "maxLength": 60 },
+        "legal_name":        { "type": "string", "maxLength": 120 },
+        "category":          { "enum": ["food", "fashion", "beauty", "electronics", "home", "kids", "service", "education", "health", "other"] },
+        "subcategory":       { "type": "string", "maxLength": 40 },
+        "logo_url":          { "type": "string", "format": "uri" },
+        "cover_url":         { "type": "string", "format": "uri" },
+        "brand_colors": {
+          "type": "object",
+          "properties": {
+            "primary":   { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" },
+            "secondary": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" }
+          }
+        },
+        "one_liner":         { "type": "string", "minLength": 10, "maxLength": 160 },
+        "story_short":       { "type": "string", "maxLength": 600 },
+        "founded_year":      { "type": "integer", "minimum": 1900 },
+        "primary_language":  { "enum": ["uz-latin", "uz-cyrillic", "ru", "auto"] },
+        "supported_languages": {
+          "type": "array",
+          "items": { "enum": ["uz-latin", "uz-cyrillic", "ru", "en"] }
+        }
+      }
+    },
+
+    "contact": {
+      "type": "object",
+      "properties": {
+        "phone":             { "type": "string", "pattern": "^\\+998\\d{9}$" },
+        "phone_secondary":   { "type": "string" },
+        "email":             { "type": "string", "format": "email" },
+        "website":           { "type": "string", "format": "uri" },
+        "instagram_handle":  { "type": "string", "pattern": "^@?[A-Za-z0-9_.]{1,30}$" },
+        "telegram_handle":   { "type": "string" },
+        "telegram_channel":  { "type": "string" },
+        "addresses": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "label":    { "type": "string" },
+              "city":     { "type": "string" },
+              "district": { "type": "string" },
+              "street":   { "type": "string" },
+              "lat":      { "type": "number" },
+              "lng":      { "type": "number" },
+              "is_pickup_point": { "type": "boolean" }
+            }
+          }
+        }
+      }
+    },
+
+    "voice": {
+      "type": "object",
+      "required": ["formality", "personality", "sentence_max"],
+      "properties": {
+        "personality":         { "type": "array", "minItems": 2, "maxItems": 5, "items": { "type": "string" } },
+        "formality":           { "enum": ["siz", "sen"] },
+        "sentence_max":        { "type": "integer", "minimum": 1, "maximum": 6, "default": 3 },
+        "emoji_policy":        { "enum": ["none", "minimal", "moderate", "heavy"], "default": "minimal" },
+        "emoji_whitelist":     { "type": "array", "items": { "type": "string" }, "maxItems": 10 },
+        "loved_words":         { "type": "array", "items": { "type": "string" }, "maxItems": 20 },
+        "forbidden_words":     { "type": "array", "items": { "type": "string" }, "maxItems": 30 },
+        "signature_greeting":  { "type": "string", "maxLength": 200 },
+        "signature_closing":   { "type": "string", "maxLength": 200 },
+        "tone_examples": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "scenario": { "type": "string" },
+              "good":     { "type": "string" },
+              "bad":      { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+
+    "hours": {
+      "type": "object",
+      "properties": {
+        "timezone":  { "type": "string", "default": "Asia/Tashkent" },
+        "schedule": {
+          "type": "object",
+          "properties": {
+            "mon": { "$ref": "#/definitions/day" },
+            "tue": { "$ref": "#/definitions/day" },
+            "wed": { "$ref": "#/definitions/day" },
+            "thu": { "$ref": "#/definitions/day" },
+            "fri": { "$ref": "#/definitions/day" },
+            "sat": { "$ref": "#/definitions/day" },
+            "sun": { "$ref": "#/definitions/day" }
+          }
+        },
+        "holidays": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "date":    { "type": "string", "format": "date" },
+              "name":    { "type": "string" },
+              "is_open": { "type": "boolean" }
+            }
+          }
+        },
+        "ai_24_7":              { "type": "boolean", "default": true },
+        "out_of_hours_message": { "type": "string", "maxLength": 300 }
+      }
+    },
+
+    "collections": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id":          { "type": "string" },
+          "name":        { "type": "string" },
+          "description": { "type": "string" },
+          "image_url":   { "type": "string", "format": "uri" },
+          "sort_order":  { "type": "integer" }
+        }
+      }
+    },
+
+    "products": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "price", "is_active"],
+        "properties": {
+          "id":            { "type": "string" },
+          "sku":           { "type": "string" },
+          "collection_id": { "type": "string" },
+          "name":          { "type": "string", "minLength": 2, "maxLength": 120 },
+          "aliases":       { "type": "array", "items": { "type": "string" }, "maxItems": 10 },
+          "short_desc":    { "type": "string", "maxLength": 200 },
+          "long_desc":     { "type": "string", "maxLength": 1500 },
+          "price": {
+            "type": "object",
+            "required": ["amount", "currency"],
+            "properties": {
+              "amount":          { "type": "number", "minimum": 0 },
+              "currency":        { "enum": ["UZS", "USD", "RUB"], "default": "UZS" },
+              "unit":            { "enum": ["dona", "kg", "g", "litr", "porsiya", "oy", "soat", "metr", "set"] },
+              "old_amount":      { "type": "number" },
+              "display_override": { "type": "string" }
+            }
+          },
+          "stock": {
+            "type": "object",
+            "properties": {
+              "mode":      { "enum": ["always", "limited", "track", "external"] },
+              "quantity":  { "type": "integer" },
+              "low_threshold": { "type": "integer" }
+            }
+          },
+          "is_active":     { "type": "boolean", "default": true },
+          "is_featured":   { "type": "boolean", "default": false },
+          "images":        { "type": "array", "items": { "type": "string", "format": "uri" }, "maxItems": 6 },
+          "tags":          { "type": "array", "items": { "type": "string" } },
+          "attributes":    { "type": "object", "additionalProperties": { "type": "string" } },
+          "variants": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id":       { "type": "string" },
+                "name":     { "type": "string" },
+                "price_delta": { "type": "number" },
+                "stock":    { "type": "integer" }
+              }
+            }
+          },
+          "upsell_to":     { "type": "array", "items": { "type": "string" } },
+          "not_for":       { "type": "string" }
+        }
+      }
+    },
+
+    "promotions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "type", "is_active"],
+        "properties": {
+          "id":          { "type": "string" },
+          "name":        { "type": "string", "maxLength": 80 },
+          "description": { "type": "string", "maxLength": 400 },
+          "type":        { "enum": ["percentage", "fixed_amount", "buy_x_get_y", "bundle", "free_delivery", "gift"] },
+          "value":       { "type": "number" },
+          "applies_to": {
+            "type": "object",
+            "properties": {
+              "scope":         { "enum": ["all", "collection", "products", "min_order"] },
+              "collection_id": { "type": "string" },
+              "product_ids":   { "type": "array", "items": { "type": "string" } },
+              "min_order_amount": { "type": "number" }
+            }
+          },
+          "promo_code":   { "type": "string" },
+          "starts_at":    { "type": "string", "format": "date-time" },
+          "ends_at":      { "type": "string", "format": "date-time" },
+          "is_active":    { "type": "boolean" },
+          "max_uses":     { "type": "integer" },
+          "announce_in_dm": { "type": "boolean" },
+          "image_url":    { "type": "string", "format": "uri" }
+        }
+      }
+    },
+
+    "payment": {
+      "type": "object",
+      "required": ["methods"],
+      "properties": {
+        "methods": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "enum": ["click", "payme", "uzum", "humo", "uzcard", "visa", "cash_on_delivery", "bank_transfer", "crypto"] }
+        },
+        "prepayment_required":   { "type": "boolean", "default": false },
+        "prepayment_percentage": { "type": "integer", "minimum": 0, "maximum": 100 },
+        "installment": {
+          "type": "object",
+          "properties": {
+            "available": { "type": "boolean" },
+            "providers": { "type": "array", "items": { "enum": ["alif", "uzum_nasiya", "anor", "intercard"] } },
+            "max_months": { "type": "integer" },
+            "min_amount": { "type": "number" }
+          }
+        },
+        "invoice_available": { "type": "boolean" }
+      }
+    },
+
+    "delivery": {
+      "type": "object",
+      "required": ["zones"],
+      "properties": {
+        "zones": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["name", "price", "time"],
+            "properties": {
+              "id":        { "type": "string" },
+              "name":      { "type": "string" },
+              "regions":   { "type": "array", "items": { "type": "string" } },
+              "price":     { "type": "number" },
+              "time":      { "type": "string" },
+              "method":    { "type": "string" },
+              "min_order": { "type": "number" }
+            }
+          }
+        },
+        "free_delivery_threshold": { "type": "number" },
+        "pickup": {
+          "type": "object",
+          "properties": {
+            "available":  { "type": "boolean" },
+            "address":    { "type": "string" },
+            "hours":      { "type": "string" }
+          }
+        },
+        "express_available": { "type": "boolean" },
+        "tracking_available": { "type": "boolean" }
+      }
+    },
+
+    "return_policy": {
+      "type": "object",
+      "properties": {
+        "available":  { "type": "boolean" },
+        "days":       { "type": "integer", "default": 0 },
+        "conditions": { "type": "string", "maxLength": 500 },
+        "exceptions": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+
+    "faq": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["question", "answer"],
+        "properties": {
+          "id":               { "type": "string" },
+          "question":         { "type": "string", "maxLength": 200 },
+          "question_aliases": { "type": "array", "items": { "type": "string" }, "maxItems": 8 },
+          "answer":           { "type": "string", "maxLength": 600 },
+          "intent":           { "enum": ["price", "delivery", "payment", "stock", "location", "hours", "return", "warranty", "other"] },
+          "channel":          { "enum": ["both", "comment_only", "dm_only"], "default": "both" },
+          "redirect_to_dm":   { "type": "boolean", "default": false },
+          "is_active":        { "type": "boolean", "default": true },
+          "priority":         { "type": "integer", "default": 0 }
+        }
+      }
+    },
+
+    "objections": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["trigger", "response"],
+        "properties": {
+          "id":           { "type": "string" },
+          "trigger":      { "type": "string" },
+          "trigger_keywords": { "type": "array", "items": { "type": "string" } },
+          "response":     { "type": "string", "maxLength": 400 },
+          "fallback":     { "enum": ["escalate", "stop_pushing", "offer_alternative"], "default": "stop_pushing" },
+          "max_retries":  { "type": "integer", "default": 1 }
+        }
+      }
+    },
+
+    "differentiators": {
+      "type": "array",
+      "minItems": 0, "maxItems": 5,
+      "items": { "type": "string", "maxLength": 200 }
+    },
+
+    "guardrails": {
+      "type": "object",
+      "properties": {
+        "must_never_say":    { "type": "array", "items": { "type": "string" } },
+        "forbidden_topics":  { "type": "array", "items": { "enum": ["politics", "religion", "competitors", "medical_advice", "legal_advice", "adult"] } },
+        "competitors_blocklist": { "type": "array", "items": { "type": "string" } },
+        "ai_disclosure": {
+          "type": "object",
+          "properties": {
+            "enabled": { "type": "boolean", "default": false },
+            "text":    { "type": "string" }
+          }
+        },
+        "max_discount_authority": { "type": "number", "default": 0 }
+      }
+    },
+
+    "escalation": {
+      "type": "object",
+      "properties": {
+        "handoff_keywords":          { "type": "array", "items": { "type": "string" } },
+        "handoff_on_intents":        { "type": "array", "items": { "enum": ["complaint", "refund", "warranty_claim", "wholesale", "partnership"] } },
+        "handoff_on_low_confidence": { "type": "boolean", "default": true },
+        "confidence_threshold":      { "type": "number", "default": 0.6 },
+        "vip_order_threshold":       { "type": "number" },
+        "business_hours_only":       { "type": "boolean", "default": false },
+        "operators": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name":        { "type": "string" },
+              "telegram_id": { "type": "string" },
+              "role":        { "enum": ["owner", "manager", "support"] },
+              "is_active":   { "type": "boolean" }
+            }
+          }
+        }
+      }
+    },
+
+    "media_library": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id":         { "type": "string" },
+          "url":        { "type": "string", "format": "uri" },
+          "type":       { "enum": ["image", "video"] },
+          "tags":       { "type": "array", "items": { "type": "string" } },
+          "uploaded_at": { "type": "string", "format": "date-time" }
+        }
+      }
+    }
+  },
+
+  "definitions": {
+    "day": {
+      "type": "object",
+      "properties": {
+        "is_open": { "type": "boolean" },
+        "open":    { "type": "string", "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$" },
+        "close":   { "type": "string", "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$" },
+        "breaks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "from": { "type": "string" },
+              "to":   { "type": "string" }
+            }
+          }
+        }
+      }
+    }
+  }
+}
